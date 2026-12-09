@@ -49,7 +49,7 @@ function reiniciarTimer() {
   if (chave) timer = setTimeout(bloquear, INATIVIDADE_MS);
 }
 
-function bloquear() {
+async function bloquear() {
   clearTimeout(timer);
   chave = null;
   registros = [];
@@ -57,6 +57,8 @@ function bloquear() {
   $('lista').replaceChildren();
   $('folha').replaceChildren();
   $('form-registro').reset();
+  // O diário pode ter sido apagado em outra aba: confere antes de pedir a senha.
+  try { temCofre = await cofre.existe(); } catch { /* segue com o que já sabe */ }
   mostrarSenha();
 }
 
@@ -65,6 +67,14 @@ async function enviarSenha(e) {
   const senha = $('senha').value;
   $('entrar').disabled = true;
   try {
+    const eraAssim = temCofre;
+    temCofre = await cofre.existe();
+    if (eraAssim !== temCofre) {
+      mostrarSenha();
+      return erroSenha(temCofre
+        ? 'Já existe um diário neste aparelho. Digite a senha dele.'
+        : 'Não há mais um diário salvo neste aparelho. Crie uma senha nova.');
+    }
     if (!temCofre) {
       if (senha.length < 8) return erroSenha('Use pelo menos 8 caracteres.');
       if (senha !== $('confirmar').value) return erroSenha('As duas senhas não são iguais.');
