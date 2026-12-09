@@ -52,6 +52,29 @@ Serve qualquer hospedagem que rode Node.js. O comando de início é `npm start`.
 
 Antes de divulgar ao público, peça a revisão dos textos a um advogado trabalhista e a um profissional de saúde mental.
 
+## Continuar em outro computador
+
+1. Instale o [Node.js](https://nodejs.org) 22 ou mais novo (versão LTS) e o [Git](https://git-scm.com).
+2. Baixe o projeto:
+
+```bash
+git clone https://github.com/Ricardobs/Na-Moral.git
+cd Na-Moral
+```
+
+3. Se as mudanças ainda estiverem num ramo que não foi para a `main`, entre nele com `git switch nome-do-ramo`.
+4. Crie o arquivo de configuração e inicie:
+
+```bash
+cp .env.example .env
+npm start
+```
+
+5. Para ligar a IA, crie uma chave em https://console.groq.com/keys e cole em `GROQ_API_KEY` no `.env`. O `.env` não vai para o GitHub, então cada computador precisa do seu. Não envie a chave por e-mail nem por chat.
+6. Rode `npm test` para conferir que tudo passa.
+
+Antes de trocar de computador, envie o que estiver pendente (`git push`) para não perder trabalho. Nunca coloque o `.env` ou tokens no GitHub.
+
 ## Fontes
 
 Consultadas em dezembro de 2026: [CLT](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm), [Código Penal](https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm), [Lei 14.457/2022](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14457.htm), [Lei 9.029/1995](https://www.planalto.gov.br/ccivil_03/leis/l9029.htm), [MPT](https://mpt.mp.br/pgt/servicos/servico-denuncie), [denúncia trabalhista](https://www.gov.br/pt-br/servicos/realizar-denuncia-trabalhista), [CVV](https://cvv.org.br/), [Ligue 180](https://www.gov.br/mulheres/pt-br/ligue180), [atendimento a vítimas de violência sexual](https://www.gov.br/mulheres/pt-br/central-de-conteudos/noticias/2026/agosto-defeso-eleitoral/lei-do-minuto-seguinte-conheca-os-direitos-de-quem-sofre-violencia-sexual).
