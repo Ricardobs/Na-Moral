@@ -39,6 +39,25 @@ O servidor não grava conversas, e o navegador só as mantém na memória da pá
 | `src/groq.js` | Chamada à API e máscara de dados |
 | `src/servidor.js` | Servidor HTTP, validação e limite de uso |
 | `public/` | Tela do chat |
+| `public/diario.*`, `cofre.js`, `cripto.js`, `relatorio.js` | Diário de provas |
+| `public/voz.js`, `voz-worker.js` | Ditado por voz |
+| `scripts/baixar-voz.js` | Baixa o Whisper e o motor de voz (`npm run voz`) |
+
+## Diário de provas
+
+Em `/diario`, a pessoa registra o que aconteceu, com data e hora, e gera uma linha do tempo para imprimir ou salvar em PDF. Os registros ficam **só no navegador dela**, criptografados com uma senha (AES-GCM, chave derivada por PBKDF2). O servidor não recebe nada, e quem esquecer a senha não tem como recuperá-los. Há cópia de segurança criptografada, bloqueio por inatividade e botão de sair rápido.
+
+### Ditado por voz (opcional)
+
+O botão **Ditar o relato** transcreve a fala no próprio aparelho, com o [Whisper](https://github.com/openai/whisper) (modelo `whisper-base`, quantizado) rodando em WebAssembly pelo [Transformers.js](https://github.com/huggingface/transformers.js). O áudio não é enviado nem guardado: só o texto vai para o campo, para a pessoa revisar. A transcrição pode errar, principalmente com ruído ou sotaques fortes.
+
+Os arquivos (cerca de 105 MB) não ficam no Git. Baixe uma vez, com os hashes conferidos:
+
+```bash
+npm run voz
+```
+
+Sem isso, o botão simplesmente não aparece. Em hospedagem, rode o comando no passo de build. O microfone exige HTTPS (em `localhost` funciona sem).
 
 ## Testes
 

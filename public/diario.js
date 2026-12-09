@@ -1,5 +1,6 @@
 import * as cofre from './cofre.js';
 import { TIPOS, formatarQuando, limparRegistro, ordenarPorData } from './relatorio.js';
+import { criarDitado, vozDisponivel } from './voz.js';
 
 const $ = (id) => document.getElementById(id);
 const INATIVIDADE_MS = 5 * 60_000;
@@ -51,6 +52,7 @@ function reiniciarTimer() {
 
 async function bloquear() {
   clearTimeout(timer);
+  ditado?.cancelar();
   chave = null;
   registros = [];
   editando = null;
@@ -203,6 +205,37 @@ async function apagarTudo() {
   mostrarSenha();
 }
 
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function mostrarEstadoDitado(e) {
+  const botaoGravar = $('gravar');
+  botaoGravar.textContent = e.fase === 'gravando' ? 'Parar e transcrever' : 'Ditar o relato';
+  botaoGravar.disabled = e.fase === 'carregando' || e.fase === 'transcrevendo';
+  $('estado-ditado').textContent = {
+    gravando: `Gravando… ${mmss(e.segundos ?? 0)} de ${mmss(e.limite ?? 0)}`,
+    carregando: `Abrindo o programa de voz${e.porcento ? ` (${e.porcento}%)` : ''}…`,
+    transcrevendo: 'Transcrevendo…',
+    ocioso: '',
+    erro: e.mensagem ?? '',
+  }[e.fase];
+}
+
+let ditado = null;
+async function alternarDitado() {
+  if (ditado.gravando()) {
+    try {
+      const texto = await ditado.parar();
+      if (!texto) return;
+      const campo = $('aconteceu');
+      campo.value = [campo.value.trim(), texto].filter(Boolean).join('\n\n').slice(0, campo.maxLength);
+      $('estado-ditado').textContent = 'Pronto. Confira o texto e corrija o que precisar.';
+      campo.focus();
+    } catch { /* a mensagem já foi mostrada */ }
+  } else {
+    await ditado.comecar();
+  }
+}
+
 function sair() {
   chave = null;
   document.body.hidden = true;
@@ -211,6 +244,11 @@ function sair() {
 }
 
 async function iniciar() {
+  if (await vozDisponivel()) {
+    ditado = criarDitado(mostrarEstadoDitado);
+    $('ditado').hidden = false;
+    $('gravar').addEventListener('click', alternarDitado);
+  }
   $('tipo').replaceChildren(...Object.entries(TIPOS).map(([valor, texto]) => criar('option', { value: valor, textContent: texto })));
   try {
     temCofre = await cofre.existe();
@@ -222,7 +260,7 @@ async function iniciar() {
 
 $('form-senha').addEventListener('submit', enviarSenha);
 $('form-registro').addEventListener('submit', salvarRegistro);
-$('cancelar').addEventListener('click', () => { editando = null; telas('painel'); });
+$('cancelar').addEventListener('click', () => { ditado?.cancelar(); mostrarEstadoDitado({ fase: 'ocioso' }); editando = null; telas('painel'); });
 $('novo').addEventListener('click', () => abrirFormulario());
 $('relatorio').addEventListener('click', gerarRelatorio);
 $('baixar').addEventListener('click', baixarCopia);

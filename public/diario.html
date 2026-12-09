@@ -79,6 +79,11 @@
       <select id="tipo"></select>
       <label for="aconteceu">O que aconteceu</label>
       <textarea id="aconteceu" rows="6" maxlength="4000" required placeholder="Descreva o que foi dito ou feito, com as palavras que lembrar."></textarea>
+      <div id="ditado" hidden>
+        <button id="gravar" type="button">Ditar o relato</button>
+        <span id="estado-ditado" role="status" aria-live="polite"></span>
+        <p class="aviso-final">A voz é transcrita neste aparelho. O áudio não sai daqui e não é guardado: só o texto, que você revisa antes de salvar. Na primeira vez o programa de voz demora um pouco para abrir.</p>
+      </div>
       <label for="quem">Quem fez ou falou</label>
       <input id="quem" type="text" maxlength="500" placeholder="Nome e cargo">
       <label for="local">Onde</label>

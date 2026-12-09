@@ -1,5 +1,9 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { fileURLToPath } from 'node:url';
 import { INICIAIS, TEMAS } from './conteudo.js';
 import { perguntarGroq } from './groq.js';
 import { detectarCrise, listarTemas, responderCrise, responderRoteiro, responderTema } from './roteiro.js';
@@ -22,14 +26,36 @@ const ARQUIVOS = {
   '/cofre.js': ['cofre.js', 'text/javascript; charset=utf-8'],
   '/cripto.js': ['cripto.js', 'text/javascript; charset=utf-8'],
   '/relatorio.js': ['relatorio.js', 'text/javascript; charset=utf-8'],
+  '/voz.js': ['voz.js', 'text/javascript; charset=utf-8'],
+  '/voz-worker.js': ['voz-worker.js', 'text/javascript; charset=utf-8'],
+};
+
+// Arquivos do ditado por voz (baixados com `npm run voz`). 'wasm-unsafe-eval' é o
+// que permite ao navegador rodar o motor WebAssembly que transcreve o áudio.
+const PASTA_VOZ = resolve(fileURLToPath(new URL('../public/voz', import.meta.url)));
+const TIPOS_VOZ = {
+  '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm',
+  '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.onnx': 'application/octet-stream',
 };
 
 const SEGURANCA = {
-  'Content-Security-Policy': "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
   'Cache-Control': 'no-store',
 };
+
+async function servirVoz(caminho, res) {
+  let relativo = '';
+  try { relativo = decodeURIComponent(caminho.slice('/voz/'.length)); } catch { /* fica vazio: 404 */ }
+  const destino = resolve(PASTA_VOZ, relativo);
+  const tipo = TIPOS_VOZ[extname(destino)];
+  const info = tipo && destino.startsWith(PASTA_VOZ + sep) ? await stat(destino).catch(() => null) : null;
+  if (!info?.isFile()) throw new ErroDeEntrada(404, 'Não encontrado.');
+  // Modelos e motor não mudam: o navegador pode guardar e não baixa de novo.
+  res.writeHead(200, { ...SEGURANCA, 'Cache-Control': 'public, max-age=86400', 'Content-Type': tipo, 'Content-Length': info.size });
+  await pipeline(createReadStream(destino), res).catch(() => res.destroy());
+}
 
 class ErroDeEntrada extends Error {
   constructor(status, mensagem) {
@@ -125,6 +151,7 @@ export function criarServidor({ chave = '', modelo = 'openai/gpt-oss-120b', conf
         }
         return json(200, await conversar(await lerJson(req)));
       }
+      if (req.method === 'GET' && caminho.startsWith('/voz/')) return await servirVoz(caminho, res);
       if (req.method === 'GET' && Object.hasOwn(ARQUIVOS, caminho)) {
         const [nome, tipo] = ARQUIVOS[caminho];
         const arquivo = await readFile(new URL(`../public/${nome}`, import.meta.url));

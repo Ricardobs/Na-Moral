@@ -154,8 +154,18 @@ test('o diário: ordena, formata datas e limpa o que a pessoa digitou', async ()
 
 test('serve as páginas do diário', async (t) => {
   const { base } = await subir(t);
-  for (const caminho of ['/diario', '/diario.js', '/diario.css', '/cofre.js', '/cripto.js', '/relatorio.js']) {
+  for (const caminho of ['/diario', '/diario.js', '/diario.css', '/cofre.js', '/cripto.js', '/relatorio.js', '/voz.js', '/voz-worker.js']) {
     assert.equal((await fetch(base + caminho)).status, 200, caminho);
   }
   assert.match(await (await fetch(`${base}/diario`)).text(), /Diário de provas/);
+});
+
+test('arquivos da voz: só serve o que está em public/voz e permite o WebAssembly', async (t) => {
+  const { base } = await subir(t);
+  for (const caminho of ['/voz/', '/voz/../src/servidor.js', '/voz/%2e%2e/src/servidor.js', '/voz/..%2fsrc%2fservidor.js', '/voz/nao-existe.wasm', '/voz/%00', '/voz/x.sh'])
+    assert.equal((await fetch(base + caminho)).status, 404, caminho);
+  const csp = (await fetch(`${base}/diario`)).headers.get('content-security-policy');
+  assert.match(csp, /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.match(csp, /default-src 'self'/);
+  assert.doesNotMatch(csp, /https?:/);
 });
