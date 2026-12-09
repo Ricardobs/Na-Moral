@@ -1,2 +1,61 @@
-# Na-Moral
-'Na Moral' is an interactive bot that helps users understand workplace harassment. It provides legal and mental health guidance through personal conversations, offering emotional support and useful information. This repository contains the project's source code and related documentation.
+# Na Moral
+
+Chat que acolhe e orienta pessoas sobre assédio no trabalho: o que é, quais são os direitos, como guardar provas, onde denunciar e onde buscar apoio emocional.
+
+*Na Moral is an interactive bot, in Brazilian Portuguese, that helps people understand workplace harassment and find legal and mental health support.*
+
+## Como rodar
+
+Você precisa do [Node.js](https://nodejs.org) 22 ou mais novo. Não há dependências para instalar.
+
+```bash
+npm start
+```
+
+Abra http://localhost:3000. Sem chave de API, o bot responde com o roteiro guiado.
+
+### Ligar a IA gratuita
+
+1. Crie uma chave em https://console.groq.com/keys.
+2. Copie `.env.example` para `.env` e preencha `GROQ_API_KEY`.
+3. Em https://console.groq.com/settings/data-controls, ative **Zero Data Retention**.
+4. Reinicie com `npm start`.
+
+A [Groq](https://console.groq.com/docs) foi escolhida na lista [public-apis](https://github.com/public-apis/public-apis) por ter plano gratuito e, por padrão, não reter as conversas. Os [limites](https://console.groq.com/docs/rate-limits) valem para a conta inteira. Quando acabam, o bot passa sozinho para o roteiro. Se o modelo for desativado, troque `GROQ_MODEL` por um da [lista atual](https://console.groq.com/docs/models).
+
+## Como funciona
+
+1. A pessoa escolhe conversar com ou sem IA.
+2. Cada mensagem passa por uma verificação local de risco. Sinais de suicídio ou violência recebem uma resposta fixa com 188, 190, 192 ou 180, sem passar pela IA. A verificação usa padrões de texto e pode deixar passar algum caso, por isso os telefones ficam sempre na tela.
+3. Com IA, o servidor mascara e-mail, telefone, CPF e CNPJ e envia o fim da conversa à Groq. Nomes não são mascarados.
+4. Sem IA, sem chave ou em caso de falha, a resposta vem do roteiro.
+
+O servidor não grava conversas, e o navegador só as mantém na memória da página. O botão **Sair rápido** (ou Esc duas vezes) troca a página por uma busca comum, mas não apaga o histórico do navegador.
+
+| Arquivo | O que contém |
+|---|---|
+| `src/conteudo.js` | Textos, links, palavras-chave e instruções da IA |
+| `src/roteiro.js` | Detecção de risco e escolha do tema |
+| `src/groq.js` | Chamada à API e máscara de dados |
+| `src/servidor.js` | Servidor HTTP, validação e limite de uso |
+| `public/` | Tela do chat |
+
+## Testes
+
+```bash
+npm test
+```
+
+## Publicar
+
+Serve qualquer hospedagem que rode Node.js. O comando de início é `npm start`. Cadastre `GROQ_API_KEY` como variável secreta e use `TRUST_PROXY=1` se houver um proxy na frente. O GitHub Pages não serve, porque não roda o servidor que protege a chave. Use HTTPS.
+
+Antes de divulgar ao público, peça a revisão dos textos a um advogado trabalhista e a um profissional de saúde mental.
+
+## Fontes
+
+Consultadas em dezembro de 2026: [CLT](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm), [Código Penal](https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm), [Lei 14.457/2022](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14457.htm), [Lei 9.029/1995](https://www.planalto.gov.br/ccivil_03/leis/l9029.htm), [MPT](https://mpt.mp.br/pgt/servicos/servico-denuncie), [denúncia trabalhista](https://www.gov.br/pt-br/servicos/realizar-denuncia-trabalhista), [CVV](https://cvv.org.br/), [Ligue 180](https://www.gov.br/mulheres/pt-br/ligue180), [atendimento a vítimas de violência sexual](https://www.gov.br/mulheres/pt-br/central-de-conteudos/noticias/2026/agosto-defeso-eleitoral/lei-do-minuto-seguinte-conheca-os-direitos-de-quem-sofre-violencia-sexual).
+
+## Licença
+
+[MIT](LICENSE)

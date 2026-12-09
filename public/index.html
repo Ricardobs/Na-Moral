@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Na Moral: apoio sobre assédio no trabalho</title>
+  <meta name="description" content="Converse sobre assédio no trabalho, conheça seus direitos e saiba onde buscar ajuda.">
+  <link rel="icon" href="/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1>Na Moral</h1>
+    <nav aria-label="Ações">
+      <button id="limpar" type="button" hidden aria-label="Apagar conversa">Apagar</button>
+      <button id="sair" type="button" title="Abre outro site nesta aba. Atalho: Esc duas vezes">Sair rápido</button>
+    </nav>
+  </header>
+
+  <aside aria-label="Ajuda imediata">
+    <a href="tel:190"><b>190</b> Perigo agora</a>
+    <a href="tel:188"><b>188</b> Apoio emocional</a>
+    <a href="tel:180"><b>180</b> Violência contra a mulher</a>
+  </aside>
+
+  <main>
+    <section id="entrada">
+      <h2>Aconteceu alguma coisa no trabalho?</h2>
+      <p>Aqui você pode contar o que houve, entender seus direitos e ver onde buscar ajuda. Sem cadastro.</p>
+      <div id="escolhas"><p id="carregando">Carregando…</p></div>
+      <ul>
+        <li>A conversa não é salva pelo Na Moral. Ela some ao fechar ou recarregar a página.</li>
+        <li>Não escreva nomes, documentos nem o nome da empresa.</li>
+        <li>Se puder, evite usar o computador, o celular ou a rede do trabalho.</li>
+        <li>O Na Moral é um programa. Ele não substitui advogado, psicólogo ou atendimento de emergência.</li>
+      </ul>
+    </section>
+    <div id="conversa" role="log" aria-live="polite" aria-label="Conversa" hidden></div>
+  </main>
+
+  <form id="formulario" hidden>
+    <label for="mensagem">Sua mensagem</label>
+    <div>
+      <textarea id="mensagem" rows="1" maxlength="2000" autocomplete="off" placeholder="Conte do seu jeito" required></textarea>
+      <button id="enviar" type="submit">Enviar</button>
+    </div>
+    <p id="modo"></p>
+  </form>
+  <noscript>Este chat precisa de JavaScript. Para apoio emocional, ligue 188. Em perigo, ligue 190.</noscript>
+</body>
+</html>
