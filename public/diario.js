@@ -1,6 +1,7 @@
 import * as cofre from './cofre.js';
 import { TIPOS, formatarQuando, limparRegistro, ordenarPorData } from './relatorio.js';
 import { criarDitado, vozDisponivel } from './voz.js';
+import { EXPEDIENTE_PADRAO, analisar, dataBr, duracao, expedienteValido, hhmm, lerCompromissos, textoDoResumo } from './agenda.js';
 
 const $ = (id) => document.getElementById(id);
 const INATIVIDADE_MS = 5 * 60_000;
@@ -59,6 +60,11 @@ async function bloquear() {
   $('lista').replaceChildren();
   $('folha').replaceChildren();
   $('form-registro').reset();
+  $('form-agenda').reset();
+  $('ag-resultado').hidden = true;
+  $('ag-resumo').replaceChildren();
+  $('ag-dias').replaceChildren();
+  ultimaAnalise = null;
   // O diário pode ter sido apagado em outra aba: confere antes de pedir a senha.
   try { temCofre = await cofre.existe(); } catch { /* segue com o que já sabe */ }
   mostrarSenha();
@@ -88,6 +94,7 @@ async function enviarSenha(e) {
     }
     $('senha').value = '';
     $('confirmar').value = '';
+    await preencherAgenda();
     await carregar();
   } catch {
     chave = null;
@@ -205,6 +212,106 @@ async function apagarTudo() {
   mostrarSenha();
 }
 
+// --- Calendário e horas -------------------------------------------------------
+const NOMES_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const MAX_ARQUIVO = 20 * 1024 * 1024;
+const MAX_DIAS_ANALISE = 366;
+let ultimaAnalise = null;
+
+const dataParaCampo = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dataDoCampo = (texto, fimDoDia = false) => {
+  const [a, m, d] = texto.split('-').map(Number);
+  return fimDoDia ? new Date(a, m - 1, d, 23, 59, 59) : new Date(a, m - 1, d);
+};
+
+async function preencherAgenda() {
+  $('dias-semana').replaceChildren(...NOMES_CURTOS.map((nome, i) =>
+    criar('label', { className: 'caixa' }, criar('input', { type: 'checkbox', value: String(i) }), ` ${nome}`)));
+  const salvo = (await cofre.lerConfig(chave))?.expediente;
+  const e = expedienteValido(salvo) ? salvo : EXPEDIENTE_PADRAO;
+  for (const caixa of $('dias-semana').querySelectorAll('input')) caixa.checked = e.dias.includes(Number(caixa.value));
+  $('ag-inicio').value = e.inicio;
+  $('ag-fim').value = e.fim;
+  $('ag-almoco-i').value = e.almocoInicio;
+  $('ag-almoco-f').value = e.almocoFim;
+  const hoje = new Date();
+  $('ag-ate').value = dataParaCampo(hoje);
+  $('ag-de').value = dataParaCampo(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 60));
+}
+
+function erroAgenda(texto) {
+  $('ag-erro').textContent = texto;
+  $('ag-erro').hidden = false;
+}
+
+async function analisarAgenda(e) {
+  e.preventDefault();
+  $('ag-erro').hidden = true;
+  $('ag-resultado').hidden = true;
+  const expediente = {
+    dias: [...$('dias-semana').querySelectorAll('input:checked')].map((i) => Number(i.value)),
+    inicio: $('ag-inicio').value, fim: $('ag-fim').value, almocoInicio: $('ag-almoco-i').value, almocoFim: $('ag-almoco-f').value,
+  };
+  if (!expedienteValido(expediente)) return erroAgenda('Confira o expediente: marque os dias e deixe o almoço entre o começo e o fim do expediente.');
+  const de = $('ag-de').value;
+  const ate = $('ag-ate').value;
+  if (!de || !ate || de > ate) return erroAgenda('Confira as datas: "De" precisa vir antes de "Até".');
+  if ((dataDoCampo(ate) - dataDoCampo(de)) / 86_400_000 > MAX_DIAS_ANALISE) return erroAgenda('Escolha um período de até 1 ano.');
+  const arquivos = [...$('ag-arquivos').files];
+  if (arquivos.some((a) => a.size > MAX_ARQUIVO)) return erroAgenda('Um dos arquivos é grande demais (mais de 20 MB).');
+  $('ag-analisar').disabled = true;
+  try {
+    const textos = await Promise.all(arquivos.map((a) => a.text()));
+    const { compromissos } = lerCompromissos(textos, dataDoCampo(de), dataDoCampo(ate, true));
+    const analise = analisar(compromissos, expediente);
+    ultimaAnalise = { analise, de, ate };
+    await cofre.salvarConfig(chave, { expediente });
+    mostrarAgenda(analise);
+  } catch (erro) {
+    erroAgenda(erro.message || 'Não consegui ler a agenda.');
+  } finally {
+    $('ag-analisar').disabled = false;
+  }
+}
+
+function mostrarAgenda({ resumo, dias }) {
+  const dia = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+  const linhas = [
+    `${dia(resumo.diasComCompromisso)} com compromissos na agenda`,
+    `${dia(resumo.diasForaDoExpediente)} com compromissos antes ou depois do expediente`,
+    `${dia(resumo.diasDeFolga)} de folga com compromissos`,
+    `${dia(resumo.diasSemAlmoco)} com o almoço ocupado`,
+    `${dia(resumo.diasDescansoCurto)} com menos de 11 horas de descanso até o dia seguinte`,
+    `Total fora do expediente: ${duracao(resumo.minutosFora)}`,
+  ];
+  if (resumo.maiorDia) linhas.push(`Dia mais longo: ${dataBr(resumo.maiorDia.chave)}, do primeiro ao último compromisso (${hhmm(resumo.maiorDia.de)} às ${hhmm(Math.min(resumo.maiorDia.ate, 1439))}, ${duracao(resumo.maiorDia.minutos)})`);
+  $('ag-resumo').replaceChildren(...linhas.map((t) => criar('li', { textContent: t })));
+  const mostrados = dias.slice(0, 200);
+  $('ag-dias').replaceChildren(...(dias.length
+    ? mostrados.map((d) => criar('li', {}, criar('h4', { textContent: `${dataBr(d.chave)} (${d.semana})` }), ...d.motivos.map((m) => criar('p', { textContent: m }))))
+    : [criar('li', { textContent: 'Nenhum compromisso fora do expediente foi encontrado neste período.' })]));
+  if (dias.length > mostrados.length) $('ag-dias').append(criar('li', { textContent: `… e mais ${dias.length - mostrados.length} dias. O resumo salvo traz o total.` }));
+  $('ag-salvar').hidden = dias.length === 0;
+  $('ag-salvar').disabled = false;
+  $('ag-salvar').textContent = 'Salvar este resumo no diário';
+  $('ag-resultado').hidden = false;
+  $('ag-resultado').scrollIntoView({ block: 'start' });
+}
+
+async function salvarResumoAgenda() {
+  if (!ultimaAnalise) return;
+  const { analise, de, ate } = ultimaAnalise;
+  const agora = new Date();
+  agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
+  await cofre.salvar(chave, limparRegistro({
+    quando: agora.toISOString().slice(0, 16), tipo: 'horario', aconteceu: textoDoResumo(analise, de, ate),
+    local: 'Agenda (arquivo .ics)', provas: 'Arquivo da agenda exportado pela própria pessoa',
+  }));
+  await carregar();
+  $('ag-salvar').disabled = true;
+  $('ag-salvar').textContent = 'Salvo no diário';
+}
+
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function mostrarEstadoDitado(e) {
@@ -268,6 +375,8 @@ $('restaurar').addEventListener('click', () => $('arquivo').click());
 $('restaurar-inicio').addEventListener('click', (e) => { e.preventDefault(); $('arquivo').click(); });
 $('arquivo').addEventListener('change', (e) => { restaurar(e.target.files[0]); e.target.value = ''; });
 $('apagar-tudo').addEventListener('click', apagarTudo);
+$('form-agenda').addEventListener('submit', analisarAgenda);
+$('ag-salvar').addEventListener('click', salvarResumoAgenda);
 $('bloquear').addEventListener('click', bloquear);
 $('sair').addEventListener('click', sair);
 for (const evento of ['pointerdown', 'keydown']) addEventListener(evento, reiniciarTimer);

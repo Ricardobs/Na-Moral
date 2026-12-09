@@ -26,6 +26,8 @@ const ARQUIVOS = {
   '/cofre.js': ['cofre.js', 'text/javascript; charset=utf-8'],
   '/cripto.js': ['cripto.js', 'text/javascript; charset=utf-8'],
   '/relatorio.js': ['relatorio.js', 'text/javascript; charset=utf-8'],
+  '/agenda.js': ['agenda.js', 'text/javascript; charset=utf-8'],
+  '/vendor/ical/ical.min.js': ['vendor/ical/ical.min.js', 'text/javascript; charset=utf-8'],
   '/voz.js': ['voz.js', 'text/javascript; charset=utf-8'],
   '/voz-worker.js': ['voz-worker.js', 'text/javascript; charset=utf-8'],
 };

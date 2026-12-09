@@ -47,6 +47,14 @@ O servidor não grava conversas, e o navegador só as mantém na memória da pá
 
 Em `/diario`, a pessoa registra o que aconteceu, com data e hora, e gera uma linha do tempo para imprimir ou salvar em PDF. Os registros ficam **só no navegador dela**, criptografados com uma senha (AES-GCM, chave derivada por PBKDF2). O servidor não recebe nada, e quem esquecer a senha não tem como recuperá-los. Há cópia de segurança criptografada, bloqueio por inatividade e botão de sair rápido.
 
+### Calendário e horas
+
+Em "Calendário e horas", a pessoa informa o expediente (dias, horário e almoço) e entrega um ou mais arquivos `.ics`, que o Google Agenda, o Outlook e o Apple Calendário exportam. O programa expande as reuniões repetidas e mostra compromissos antes ou depois do expediente, em dias de folga, no horário do almoço e com menos de 11 horas de descanso até o dia seguinte (CLT, art. 66). O resumo pode ser salvo no diário.
+
+O arquivo é lido no aparelho e não é guardado: só o resumo que a pessoa escolher salvar entra no diário. O resultado mostra o que estava **marcado** na agenda, e não as horas realmente trabalhadas. Eventos de dia inteiro, cancelados e marcados como "livre" são ignorados, e os feriados não são considerados. Cargos de confiança e alguns regimes de teletrabalho têm regras diferentes, então o texto na tela sempre manda procurar o sindicato ou um advogado.
+
+A leitura usa a biblioteca [ical.js](https://github.com/kewisch/ical.js) 2.2.1 (MPL-2.0, sem alterações), copiada para `public/vendor/ical/` com a licença.
+
 ### Ditado por voz (opcional)
 
 O botão **Ditar o relato** transcreve a fala no próprio aparelho, com o [Whisper](https://github.com/openai/whisper) (modelo `whisper-base`, quantizado) rodando em WebAssembly pelo [Transformers.js](https://github.com/huggingface/transformers.js). O áudio não é enviado nem guardado: só o texto vai para o campo, para a pessoa revisar. A transcrição pode errar, principalmente com ruído ou sotaques fortes.

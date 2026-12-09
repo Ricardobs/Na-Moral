@@ -59,6 +59,40 @@
       </div>
       <ol id="lista" aria-label="Registros"></ol>
       <p id="vazio">Você ainda não tem registros.</p>
+      <details id="agenda">
+        <summary>Calendário e horas</summary>
+        <p>Veja se a sua agenda mostra reuniões fora do expediente, em dias de folga, no horário do almoço ou sem descanso entre um dia e outro. O arquivo é lido neste aparelho e não é guardado nem enviado. Só entra no diário o resumo que você escolher salvar.</p>
+        <p><b>Como pegar o arquivo:</b> no Google Agenda, em Configurações, "Importar e exportar", Exportar (abra o .zip e use o .ics com o seu nome). No Outlook, salve o calendário como .ics. No Apple Calendário, Arquivo, Exportar.</p>
+        <form id="form-agenda">
+          <fieldset>
+            <legend>Seu expediente</legend>
+            <div id="dias-semana" class="linha"></div>
+            <div class="linha">
+              <label>Começa às <input id="ag-inicio" type="time" required></label>
+              <label>Termina às <input id="ag-fim" type="time" required></label>
+            </div>
+            <div class="linha">
+              <label>Almoço das <input id="ag-almoco-i" type="time" required></label>
+              <label>às <input id="ag-almoco-f" type="time" required></label>
+            </div>
+          </fieldset>
+          <div class="linha">
+            <label>De <input id="ag-de" type="date" required></label>
+            <label>Até <input id="ag-ate" type="date" required></label>
+          </div>
+          <label for="ag-arquivos">Arquivos da agenda (.ics)</label>
+          <input id="ag-arquivos" type="file" accept=".ics,text/calendar" multiple required>
+          <p id="ag-erro" role="alert" class="erro" hidden></p>
+          <div class="acoes"><button id="ag-analisar" class="principal" type="submit">Analisar agenda</button></div>
+        </form>
+        <div id="ag-resultado" hidden>
+          <h3>Resultado</h3>
+          <ul id="ag-resumo"></ul>
+          <ol id="ag-dias"></ol>
+          <p class="aviso-final">Isto mostra o que estava <b>marcado</b> na agenda, não as horas realmente trabalhadas, e não prova nada sozinho. Cargos de confiança e alguns regimes de teletrabalho têm regras diferentes. Para saber se algo é irregular no seu caso, converse com o sindicato ou um advogado. Eu não considerei feriados. Foram ignorados eventos de dia inteiro, cancelados e marcados como "livre".</p>
+          <div class="acoes"><button id="ag-salvar" type="button">Salvar este resumo no diário</button></div>
+        </div>
+      </details>
       <details>
         <summary>Cópia de segurança e apagar tudo</summary>
         <p>A cópia é um arquivo criptografado: só abre com a sua senha. Guarde fora deste aparelho.</p>

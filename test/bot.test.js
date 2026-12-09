@@ -154,7 +154,7 @@ test('o diário: ordena, formata datas e limpa o que a pessoa digitou', async ()
 
 test('serve as páginas do diário', async (t) => {
   const { base } = await subir(t);
-  for (const caminho of ['/diario', '/diario.js', '/diario.css', '/cofre.js', '/cripto.js', '/relatorio.js', '/voz.js', '/voz-worker.js']) {
+  for (const caminho of ['/diario', '/diario.js', '/diario.css', '/cofre.js', '/cripto.js', '/relatorio.js', '/voz.js', '/voz-worker.js', '/agenda.js', '/vendor/ical/ical.min.js']) {
     assert.equal((await fetch(base + caminho)).status, 200, caminho);
   }
   assert.match(await (await fetch(`${base}/diario`)).text(), /Diário de provas/);

@@ -68,6 +68,22 @@ export async function salvar(chave, registro) {
   return id;
 }
 
+// Preferências (como o expediente) também ficam criptografadas, junto do diário.
+export async function salvarConfig(chave, config) {
+  const cifrado = await cifrar(chave, config);
+  await usar('meta', 'readwrite', (l) => esperar(l.put(cifrado, 'config')));
+}
+
+export async function lerConfig(chave) {
+  const cifrado = await usar('meta', 'readonly', (l) => esperar(l.get('config')));
+  if (!cifrado) return null;
+  try {
+    return await decifrar(chave, cifrado);
+  } catch {
+    return null;
+  }
+}
+
 export const apagar = (id) => usar('registros', 'readwrite', (l) => esperar(l.delete(id)));
 
 export async function apagarTudo() {
@@ -77,8 +93,9 @@ export async function apagarTudo() {
 // A cópia de segurança é o próprio conteúdo criptografado: sem a senha, é ilegível.
 export async function exportar() {
   const meta = await lerMeta();
+  const config = await usar('meta', 'readonly', (l) => esperar(l.get('config')));
   const registros = await usar('registros', 'readonly', (l) => esperar(l.getAll()));
-  return JSON.stringify({ app: 'na-moral', versao: 1, meta, registros });
+  return JSON.stringify({ app: 'na-moral', versao: 1, meta, ...(config && { config }), registros });
 }
 
 // Troca o cofre atual pelo da cópia. A senha passa a ser a da cópia.
@@ -97,6 +114,7 @@ export async function importar(texto) {
   try {
     const tx = banco.transaction(['meta', 'registros'], 'readwrite');
     tx.objectStore('meta').put({ sal: copia.meta.sal, teste: copia.meta.teste }, 'meta');
+    if (copia.config?.iv && copia.config?.dados) tx.objectStore('meta').put({ iv: copia.config.iv, dados: copia.config.dados }, 'config');
     for (const r of copia.registros) tx.objectStore('registros').put({ id: r.id, iv: r.iv, dados: r.dados });
     await new Promise((ok, erro) => { tx.oncomplete = ok; tx.onerror = () => erro(tx.error); tx.onabort = () => erro(tx.error); });
   } finally {
