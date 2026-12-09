@@ -124,3 +124,38 @@ test('limita mensagens por minuto', async (t) => {
   t.mock.timers.tick(60_000);
   assert.equal((await falar({ tema: 'moral' })).status, 200);
 });
+
+test('o diário: criptografa, recusa senha errada e detecta alteração', async () => {
+  const { derivarChave, novoSal, cifrar, decifrar } = await import('../public/cripto.js');
+  const sal = novoSal();
+  const chave = await derivarChave('uma frase longa só minha', sal);
+  const registro = { aconteceu: 'Fui chamada de incompetente na reunião', quando: '2026-12-09T14:30' };
+  const guardado = await cifrar(chave, registro);
+  assert.ok(!JSON.stringify(guardado).includes('incompetente'));
+  assert.deepEqual(await decifrar(chave, guardado), registro);
+  assert.notEqual((await cifrar(chave, registro)).iv, guardado.iv);
+  await assert.rejects(decifrar(await derivarChave('senha errada', sal), guardado));
+  const adulterado = { ...guardado, dados: guardado.dados.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')) };
+  await assert.rejects(decifrar(chave, adulterado));
+});
+
+test('o diário: ordena, formata datas e limpa o que a pessoa digitou', async () => {
+  const { formatarQuando, ordenarPorData, limparRegistro } = await import('../public/relatorio.js');
+  assert.equal(formatarQuando('2026-12-09T14:30'), '09/12/2026, 14h30 (quarta-feira)');
+  assert.equal(formatarQuando(''), 'Data não informada');
+  const ordem = ordenarPorData([{ quando: '2026-12-09T10:00', criadoEm: 2 }, { quando: '2026-01-02T08:00', criadoEm: 1 }, { quando: '', criadoEm: 0 }]);
+  assert.deepEqual(ordem.map((r) => r.criadoEm), [1, 2, 0]);
+  const limpo = limparRegistro({ tipo: 'constructor', aconteceu: '  oi  ', extra: 'x', quem: 'a'.repeat(900) });
+  assert.equal(limpo.tipo, 'outro');
+  assert.equal(limpo.aconteceu, 'oi');
+  assert.equal(limpo.quem.length, 500);
+  assert.ok(!('extra' in limpo));
+});
+
+test('serve as páginas do diário', async (t) => {
+  const { base } = await subir(t);
+  for (const caminho of ['/diario', '/diario.js', '/diario.css', '/cofre.js', '/cripto.js', '/relatorio.js']) {
+    assert.equal((await fetch(base + caminho)).status, 200, caminho);
+  }
+  assert.match(await (await fetch(`${base}/diario`)).text(), /Diário de provas/);
+});

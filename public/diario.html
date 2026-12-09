@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diário de provas | Na Moral</title>
+  <meta name="description" content="Registre o que aconteceu no trabalho, com data e hora, guardado só neste aparelho e protegido por senha.">
+  <link rel="icon" href="/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/diario.css">
+  <script src="/diario.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1><a href="/">Na Moral</a></h1>
+    <nav aria-label="Ações">
+      <button id="bloquear" type="button" hidden>Bloquear</button>
+      <button id="sair" type="button" title="Abre outro site nesta aba. Atalho: Esc duas vezes">Sair rápido</button>
+    </nav>
+  </header>
+
+  <aside aria-label="Ajuda imediata">
+    <a href="tel:190"><b>190</b> Perigo agora</a>
+    <a href="tel:188"><b>188</b> Apoio emocional</a>
+    <a href="tel:180"><b>180</b> Violência contra a mulher</a>
+  </aside>
+
+  <main>
+    <p id="carregando" class="bloco">Carregando…</p>
+
+    <section id="tela-senha" class="bloco" hidden>
+      <h2 id="titulo-senha"></h2>
+      <p id="texto-senha"></p>
+      <form id="form-senha">
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="off" required minlength="8">
+        <div id="campo-confirmar" hidden>
+          <label for="confirmar">Repita a senha</label>
+          <input id="confirmar" type="password" autocomplete="off" minlength="8">
+        </div>
+        <p id="erro-senha" role="alert" class="erro" hidden></p>
+        <button id="entrar" class="principal" type="submit">Continuar</button>
+      </form>
+      <ul id="avisos-senha" class="avisos" hidden>
+        <li>Seus registros ficam <b>só neste navegador e neste aparelho</b>, criptografados. O Na Moral não recebe nada e não consegue abrir.</li>
+        <li><b>Se você esquecer a senha, ninguém consegue recuperar os registros.</b> Anote em um lugar seguro, fora do trabalho.</li>
+        <li>Apagar os dados do navegador apaga o diário. Baixe uma cópia de vez em quando.</li>
+        <li>Use um aparelho só seu. Evite o computador, o celular ou a rede do trabalho.</li>
+      </ul>
+      <p><a href="#" id="restaurar-inicio">Já tenho uma cópia de segurança</a></p>
+    </section>
+
+    <section id="painel" class="bloco" hidden>
+      <h2>Seu diário de provas</h2>
+      <p>Anote o que aconteceu assim que puder, com data e hora. Registros feitos perto do fato costumam ter mais valor. Escreva só fatos: o que foi dito, feito e por quem.</p>
+      <div class="acoes">
+        <button id="novo" class="principal" type="button">Novo registro</button>
+        <button id="relatorio" type="button">Gerar relatório para imprimir ou salvar em PDF</button>
+      </div>
+      <ol id="lista" aria-label="Registros"></ol>
+      <p id="vazio">Você ainda não tem registros.</p>
+      <details>
+        <summary>Cópia de segurança e apagar tudo</summary>
+        <p>A cópia é um arquivo criptografado: só abre com a sua senha. Guarde fora deste aparelho.</p>
+        <div class="acoes">
+          <button id="baixar" type="button">Baixar cópia</button>
+          <button id="restaurar" type="button">Restaurar de uma cópia</button>
+          <button id="apagar-tudo" type="button" class="perigo">Apagar tudo</button>
+        </div>
+      </details>
+      <p class="aviso-final">O diário é uma ferramenta de organização. Ele não substitui um advogado, o sindicato ou um profissional de saúde. <a href="/">Voltar ao chat</a></p>
+    </section>
+
+    <form id="form-registro" class="bloco" hidden>
+      <h2 id="titulo-registro">Novo registro</h2>
+      <label for="quando">Quando aconteceu</label>
+      <input id="quando" type="datetime-local" required>
+      <label for="tipo">Tipo</label>
+      <select id="tipo"></select>
+      <label for="aconteceu">O que aconteceu</label>
+      <textarea id="aconteceu" rows="6" maxlength="4000" required placeholder="Descreva o que foi dito ou feito, com as palavras que lembrar."></textarea>
+      <label for="quem">Quem fez ou falou</label>
+      <input id="quem" type="text" maxlength="500" placeholder="Nome e cargo">
+      <label for="local">Onde</label>
+      <input id="local" type="text" maxlength="200" placeholder="Sala, reunião online, mensagem, telefone…">
+      <label for="testemunhas">Quem viu ou ouviu</label>
+      <input id="testemunhas" type="text" maxlength="500">
+      <label for="provas">Provas que existem</label>
+      <input id="provas" type="text" maxlength="1000" placeholder="Mensagem, e-mail, áudio, atestado…">
+      <label for="senti">Como você ficou</label>
+      <input id="senti" type="text" maxlength="1000">
+      <div class="acoes">
+        <button class="principal" type="submit">Salvar registro</button>
+        <button id="cancelar" type="button">Cancelar</button>
+      </div>
+    </form>
+
+    <input id="arquivo" type="file" accept=".json,application/json" hidden>
+  </main>
+
+  <section id="folha" hidden></section>
+  <noscript>Este diário precisa de JavaScript. Para apoio emocional, ligue 188. Em perigo, ligue 190.</noscript>
+</body>
+</html>

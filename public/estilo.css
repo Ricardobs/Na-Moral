@@ -23,7 +23,8 @@ header, aside, #entrada, #conversa, #formulario { width: 100%; max-width: 46rem;
 header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding-block: .75rem; }
 h1 { margin: 0; padding: .05em .4em; background: var(--marca); color: #17324d; font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
 nav { display: flex; gap: .5rem; }
-button, .links a {
+button, .links a, #diario {
+  display: inline-flex; align-items: center; text-decoration: none;
   min-height: 2.75rem; padding: .5rem .9rem; border: 1px solid var(--linha); border-radius: .5rem;
   background: var(--papel); color: var(--tinta); font: inherit; font-size: .9375rem; line-height: 1.3; cursor: pointer;
 }

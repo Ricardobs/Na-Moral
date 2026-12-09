@@ -16,6 +16,12 @@ const ARQUIVOS = {
   '/estilo.css': ['estilo.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/icone.svg': ['icone.svg', 'image/svg+xml'],
+  '/diario': ['diario.html', 'text/html; charset=utf-8'],
+  '/diario.css': ['diario.css', 'text/css; charset=utf-8'],
+  '/diario.js': ['diario.js', 'text/javascript; charset=utf-8'],
+  '/cofre.js': ['cofre.js', 'text/javascript; charset=utf-8'],
+  '/cripto.js': ['cripto.js', 'text/javascript; charset=utf-8'],
+  '/relatorio.js': ['relatorio.js', 'text/javascript; charset=utf-8'],
 };
 
 const SEGURANCA = {

@@ -1,0 +1,40 @@
+main { padding-block: 1rem 2rem; }
+.bloco { width: 100%; max-width: 46rem; margin: 0 auto 1rem; padding-inline: 1rem; }
+h1 a { color: inherit; text-decoration: none; }
+form label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
+input[type="text"], input[type="password"], input[type="datetime-local"], select, #form-registro textarea {
+  width: 100%; min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid var(--suave); border-radius: .5rem;
+  background: var(--papel); color: inherit; font: inherit;
+}
+#form-registro textarea { max-height: none; resize: vertical; }
+.acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.erro { color: var(--alerta); font-weight: 600; }
+.avisos { margin: 1.25rem 0; padding-left: 1.1rem; color: var(--suave); font-size: .9375rem; }
+.avisos li { margin-block: .35rem; }
+.perigo { color: var(--alerta); border-color: var(--alerta); }
+#lista { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .75rem; }
+#lista li { padding: .8rem 1rem; border: 1px solid var(--linha); border-radius: .75rem; background: var(--papel); }
+#lista h3 { margin: 0 0 .25rem; font-size: 1rem; }
+#lista .tipo { color: var(--suave); font-size: .875rem; }
+#lista p { margin: .4rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#lista .acoes { margin-block: .5rem 0; }
+details { margin-block: 1.5rem; }
+summary { cursor: pointer; font-weight: 600; }
+.aviso-final { color: var(--suave); font-size: .875rem; }
+
+#folha { max-width: 46rem; margin: 0 auto; padding: 1rem; }
+#folha h2 { max-width: none; font-size: 1.5rem; }
+#folha h3 { margin: 1.25rem 0 .25rem; font-size: 1.05rem; }
+#folha dl { margin: 0; display: grid; grid-template-columns: 10rem 1fr; gap: .2rem .75rem; }
+#folha dt { color: var(--suave); }
+#folha dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#folha .nota { margin-top: 2rem; font-size: .875rem; color: var(--suave); }
+
+@media print {
+  body.imprimindo { display: block; height: auto; background: #fff; color: #000; font-size: 11pt; }
+  body.imprimindo > *:not(#folha) { display: none !important; }
+  body.imprimindo #folha { display: block !important; max-width: none; padding: 0; }
+  body.imprimindo #folha h3 { break-after: avoid; }
+  body.imprimindo #folha section { break-inside: avoid; }
+  body.imprimindo #folha dt, body.imprimindo #folha .nota { color: #333; }
+}
